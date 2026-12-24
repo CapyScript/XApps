@@ -1,0 +1,45 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="apple-mobile-web-app-capable" content="yes"><link rel="apple-touch-icon" href="icon.png"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><title>XFiles</title><link rel="icon" href="icon.png">
+<style>
+*{box-sizing:border-box;border-radius:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;margin:0;overflow:hidden}
+body{display:grid;grid-template:auto minmax(0,1fr) auto/180px minmax(0,1fr);height:100dvh;font:14px system-ui,sans-serif;background:#f6f6f7;color:#1a1a1d;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+button,select,input{font:600 14px system-ui,sans-serif;min-height:40px;border:1px solid #d9d9de;background:#f6f6f7;color:#1a1a1d;padding:8px 12px;touch-action:manipulation}
+input,select{background:#fff;font-weight:400;font-size:16px}button.on,button:active{background:#0e0e0e;color:#fff;border-color:#0e0e0e}
+header{grid-column:1/-1;display:flex;gap:8px;align-items:center;padding:10px 12px;background:#fff;border-bottom:1px solid #d9d9de}header img{width:40px}header b{flex:1;font-size:18px;white-space:nowrap}
+nav{grid-row:2;display:flex;flex-direction:column;gap:2px;overflow:auto;background:#fff;border-right:1px solid #d9d9de;padding:8px}nav button{flex:none;text-align:left;background:none;border-color:transparent}nav button.on{background:#0e0e0e;color:#fff}
+main{grid-column:2;grid-row:2;display:flex;flex-direction:column;gap:8px;min-width:0;min-height:0;padding:10px;overflow:auto}[hidden]{display:none!important}
+.r{display:flex;gap:6px;flex-wrap:wrap}.r>*{flex:1;min-width:0}
+textarea{flex:1;min-height:120px;border:1px solid #d9d9de;padding:10px;font:var(--fs,13px) ui-monospace,monospace;resize:none}
+#path{font-size:12px;color:#66666e;word-break:break-all}
+.list{flex:1;min-height:120px;overflow:auto;background:#fff;border:1px solid #d9d9de;-webkit-overflow-scrolling:touch}
+.list>div{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:6px 8px;border-bottom:1px solid #ececef;content-visibility:auto;contain-intrinsic-size:auto 57px}
+.list>div::before{content:attr(data-k);width:42px;height:42px;display:grid;place-items:center;background:#ececef;font:700 10px system-ui}
+.list>div[data-k=DIR]::before{background:#0e0e0e;color:#fff}
+.list button{background:none;border:0}.list>div>button:first-child{flex:1;min-width:120px;text-align:left;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.list>div.sel{background:#d9d9de}
+#acts{flex-wrap:nowrap;overflow-x:auto;flex:none}#acts>*{flex:1 0 auto}
+footer{grid-column:1/-1;padding:4px 12px;font-size:12px;color:#66666e;background:#fff;border-top:1px solid #d9d9de;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+@media(max-width:700px){body{grid-template:auto auto minmax(0,1fr) auto/minmax(0,1fr)}header{flex-wrap:wrap}header b{flex:1 0 80%}header>button{flex:1}
+nav{grid-row:2;flex-direction:row;border:0;border-bottom:1px solid #d9d9de;padding:6px 8px;gap:6px}nav button{border-color:#d9d9de}main{grid-column:1;grid-row:3}}
+@keyframes ui-up{from{opacity:0;translate:0 14px}}@keyframes ui-down{from{opacity:0;translate:0 -100%}}@keyframes ui-left{from{opacity:0;translate:-30px 0}}
+header{animation:ui-down .4s ease-out}nav{animation:ui-left .45s ease-out}main{animation:ui-up .25s ease-out}
+@media(prefers-reduced-motion:reduce){header,nav,main{animation:none}}
+</style>
+<header><img src="icon.png" alt=""><b>XFiles 3.1</b><button id="t0" class="on" onclick="tab(0)">Editor</button><button id="t1" onclick="tab(1)">Library</button><button id="t2" onclick="tab(2)">Browse</button></header>
+<main id="m0">
+<div class="r"><button onclick="neu()">New</button><button onclick="IO.imp()">Import</button><button onclick="keep()">Save</button><button onclick="out()">Export</button></div>
+<div class="r"><input id="n" value="untitled.txt" aria-label="File name" style="flex:3"><select id="tp" aria-label="Template" onchange="tpl(this.value)"><option value="">Template</option><option>page.html</option><option>game.xs</option><option>script.lua</option><option>run.bat</option><option>data.json</option></select></div>
+<div class="r"><input id="f" placeholder="Find" aria-label="Find"><input id="rp" placeholder="Replace" aria-label="Replace"><button onclick="find()">Next</button><button onclick="repl()">All</button></div>
+<textarea id="a" spellcheck="false" placeholder="Type here"></textarea>
+<div class="r"><button id="hx" onclick="this.classList.toggle('on')">Hex</button><button onclick="size(-2)">A−</button><button onclick="size(2)">A+</button><button onclick="fmt()">Format JSON</button><button onclick="make('apk')">Make APK</button><button onclick="make('exe')">Make EXE</button></div>
+</main>
+<main id="m1" hidden><input id="q" placeholder="Search library" aria-label="Search library" oninput="window.list()"><div id="lib" class="list"></div></main>
+<main id="m2" hidden>
+<div class="r"><button onclick="upDir()">Up</button><button onclick="DV.home()">Open storage</button><button onclick="mkdir()">New folder</button><button onclick="putHere()">Save editor here</button></div>
+<div class="r"><input id="dq" placeholder="Search this folder" aria-label="Search this folder" oninput="dir()"><select id="so" aria-label="Sort" onchange="dir()"><option>Name</option><option>Size</option><option>Newest</option></select></div>
+<div id="path"></div><div id="dv" class="list"></div>
+<div class="r" id="acts" hidden><button onclick="act('edit')">Edit</button><button onclick="act('open')">Open with</button><button onclick="act('share')">Share</button><button onclick="act('lib')">To library</button><button onclick="act('ren')">Rename</button><button onclick="act('copy')">Copy</button><button onclick="act('move')">Move</button><button onclick="act('del')">Delete</button></div>
+<button id="paste" hidden onclick="paste()">Paste here</button>
+</main>
+<footer id="s"></footer>
+<script src="blobs.js"></script><script src="app.js"></script><script src="device.js"></script><script src="side.js"></script><script src="send.js"></script><script src="splash.js"></script>
+<script src="ui.js"></script><script src="run.js"></script><script src="scan.js"></script>
